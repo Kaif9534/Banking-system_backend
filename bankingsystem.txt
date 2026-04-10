@@ -1,0 +1,174 @@
+import java.util.*;
+
+// Bank Account Class
+class BankAccount {
+    private String accountNumber;
+    private String name;
+    private double balance;
+
+    public BankAccount(String accountNumber, String name) {
+        this.accountNumber = accountNumber;
+        this.name = name;
+        this.balance = 0.0;
+    }
+
+    public String getAccountNumber() {
+        return accountNumber;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void deposit(double amount) {
+        if (amount > 0) {
+            balance += amount;
+            System.out.println("₹" + amount + " deposited successfully.");
+        } else {
+            System.out.println("Invalid deposit amount.");
+        }
+    }
+
+    public void withdraw(double amount) {
+        if (amount > balance) {
+            System.out.println("Insufficient balance.");
+        } else if (amount <= 0) {
+            System.out.println("Invalid withdrawal amount.");
+        } else {
+            balance -= amount;
+            System.out.println("₹" + amount + " withdrawn successfully.");
+        }
+    }
+
+    public void checkBalance() {
+        System.out.println("Account Balance: ₹" + balance);
+    }
+}
+
+// Bank Class
+class Bank {
+    private HashMap<String, BankAccount> accounts = new HashMap<>();
+
+    public void createAccount(String accNo, String name) {
+        if (accounts.containsKey(accNo)) {
+            System.out.println("Account already exists.");
+        } else {
+            accounts.put(accNo, new BankAccount(accNo, name));
+            System.out.println("Account created successfully.");
+        }
+    }
+
+    public BankAccount getAccount(String accNo) {
+        return accounts.get(accNo);
+    }
+
+    public void transfer(String fromAcc, String toAcc, double amount) {
+        BankAccount sender = accounts.get(fromAcc);
+        BankAccount receiver = accounts.get(toAcc);
+
+        if (sender != null && receiver != null) {
+            if (sender.getBalance() >= amount) {
+                sender.withdraw(amount);
+                receiver.deposit(amount);
+                System.out.println("Transfer successful.");
+            } else {
+                System.out.println("Insufficient balance.");
+            }
+        } else {
+            System.out.println("Invalid account number(s).");
+        }
+    }
+
+    public void showAllAccounts() {
+        for (BankAccount acc : accounts.values()) {
+            System.out.println("Acc No: " + acc.getAccountNumber() +
+                    ", Name: " + acc.getName() +
+                    ", Balance: ₹" + acc.getBalance());
+        }
+    }
+}
+
+// Main Class
+public class BankingSystem {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        Bank bank = new Bank();
+
+        while (true) {
+            System.out.println("\n--- Banking System ---");
+            System.out.println("1. Create Account");
+            System.out.println("2. Deposit");
+            System.out.println("3. Withdraw");
+            System.out.println("4. Check Balance");
+            System.out.println("5. Transfer Money");
+            System.out.println("6. Show All Accounts");
+            System.out.println("7. Exit");
+
+            System.out.print("Enter choice: ");
+            int choice = sc.nextInt();
+
+            switch (choice) {
+                case 1:
+                    System.out.print("Enter account number: ");
+                    String accNo = sc.next();
+                    System.out.print("Enter name: ");
+                    String name = sc.next();
+                    bank.createAccount(accNo, name);
+                    break;
+
+                case 2:
+                    System.out.print("Enter account number: ");
+                    accNo = sc.next();
+                    System.out.print("Enter amount: ");
+                    double deposit = sc.nextDouble();
+                    BankAccount acc1 = bank.getAccount(accNo);
+                    if (acc1 != null) acc1.deposit(deposit);
+                    else System.out.println("Account not found.");
+                    break;
+
+                case 3:
+                    System.out.print("Enter account number: ");
+                    accNo = sc.next();
+                    System.out.print("Enter amount: ");
+                    double withdraw = sc.nextDouble();
+                    BankAccount acc2 = bank.getAccount(accNo);
+                    if (acc2 != null) acc2.withdraw(withdraw);
+                    else System.out.println("Account not found.");
+                    break;
+
+                case 4:
+                    System.out.print("Enter account number: ");
+                    accNo = sc.next();
+                    BankAccount acc3 = bank.getAccount(accNo);
+                    if (acc3 != null) acc3.checkBalance();
+                    else System.out.println("Account not found.");
+                    break;
+
+                case 5:
+                    System.out.print("From Account: ");
+                    String from = sc.next();
+                    System.out.print("To Account: ");
+                    String to = sc.next();
+                    System.out.print("Enter amount: ");
+                    double amt = sc.nextDouble();
+                    bank.transfer(from, to, amt);
+                    break;
+
+                case 6:
+                    bank.showAllAccounts();
+                    break;
+
+                case 7:
+                    System.out.println("Thank you!");
+                    return;
+
+                default:
+                    System.out.println("Invalid choice.");
+            }
+        }
+    }
+}
